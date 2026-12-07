@@ -10,14 +10,26 @@ const domainConnections: { [domain: string]: DataSource } = {};
 const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
 
 // Domain-specific database configurations
+// const dbConfig: { [domain: string]: any } = {
+//   [EVENTS_DOMAIN]: {
+//     type: process.env.DB_TYPE,
+//     host: process.env.EVENTS_DB_HOST,
+//     port: Number(process.env.DB_PORT) || 3306,
+//     username: process.env.EVENTS_DB_USER_NAME,
+//     password: process.env.EVENTS_DB_PASSWORD,
+//     database: process.env.EVENTS_DB_DATABASE_NAME,
+//     entities: events_entities,
+//   },
+// };
+
 const dbConfig: { [domain: string]: any } = {
   [EVENTS_DOMAIN]: {
-    type: process.env.DB_TYPE,
-    host: process.env.EVENTS_DB_HOST,
+    type: "mysql",
+    host: process.env.DB_HOST || process.env.EVENTS_DB_HOST,
     port: Number(process.env.DB_PORT) || 3306,
-    username: process.env.EVENTS_DB_USER_NAME,
-    password: process.env.EVENTS_DB_PASSWORD,
-    database: process.env.EVENTS_DB_DATABASE_NAME,
+    username: process.env.DB_USER || process.env.EVENTS_DB_USER_NAME,
+    password: process.env.DB_PASSWORD || process.env.EVENTS_DB_PASSWORD,
+    database: process.env.DB_NAME || process.env.EVENTS_DB_DATABASE_NAME,
     entities: events_entities,
   },
 };
