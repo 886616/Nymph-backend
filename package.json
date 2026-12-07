@@ -6,7 +6,7 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "echo build",
-    "start": "tsx src/index.ts",
+    "start": "npm run seed && tsx src/index.ts",
     "dev": "nodemon --watch \"./**/*.ts\" --exec \"npx tsx\" src/index.ts",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/seed/seed-events.ts",
