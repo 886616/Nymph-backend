@@ -9,6 +9,19 @@ const domainConnections: { [domain: string]: DataSource } = {};
 
 const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
 
+console.log("Database configuration check:", {
+  DB_HOST: process.env.DB_HOST ? "AVAILABLE" : "MISSING",
+  DB_PORT: process.env.DB_PORT || "MISSING",
+  DB_USER: process.env.DB_USER ? "AVAILABLE" : "MISSING",
+  DB_PASSWORD: process.env.DB_PASSWORD ? "AVAILABLE" : "MISSING",
+  DB_NAME: process.env.DB_NAME ? "AVAILABLE" : "MISSING",
+  EVENTS_DOMAIN: process.env.EVENTS_DOMAIN,
+  DB_SYNCHRONIZE: process.env.DB_SYNCHRONIZE,
+  DatabaseSource: process.env.DB_HOST
+    ? "GoDaddy Hosted Database"
+    : "External Database",
+});
+
 // Domain-specific database configurations
 // const dbConfig: { [domain: string]: any } = {
 //   [EVENTS_DOMAIN]: {
@@ -59,10 +72,9 @@ export const getDatabaseConnection = async (
     subscribers: [],
     extra: {
       connectionLimit: Number(process.env.MAX_CONNECTION_LIMIT) || 5,
-      idleTimeoutMillis: Number(process.env.IDLE_TIMEOUT_IN_MILI_SEC) || 30000,
+      idleTimeout: Number(process.env.IDLE_TIMEOUT_IN_MILI_SEC) || 30000,
       connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT) || 60000,
       dateStrings: true,
-      sqlMode: "STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
     },
   };
 
