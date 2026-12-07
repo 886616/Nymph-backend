@@ -11,53 +11,19 @@ const AMA_VENUE = {
 
 const events: Partial<SeminarEvent>[] = [
   {
-    id: "ahmedabad-29-nov-2026",
+    id: "ahmedabad-19-dec-2026",
     title: "Financial Problems & Survival Strategies of Businesses in India",
     days: 1,
-    startDate: "2026-11-29",
-    endDate: "2026-11-29",
-    time: "9:00 AM – 5:00 PM",
-    city: "Ahmedabad",
-    country: "India",
-    region: "India",
-    ...AMA_VENUE,
-    currency: "INR",
-    price: 2999,
-    groupPrice: 2599,
-    groupMinSize: 3,
-  },
-  {
-    id: "ahmedabad-13-dec-2026",
-    title: "Financial Problems & Survival Strategies of Businesses in India",
-    days: 1,
-    startDate: "2026-12-13",
-    endDate: "2026-12-13",
-    time: "9:00 AM – 5:00 PM",
-    city: "Ahmedabad",
-    country: "India",
-    region: "India",
-    ...AMA_VENUE,
-    currency: "INR",
-    price: 2999,
-    groupPrice: 2599,
-    groupMinSize: 3,
-  },
-  {
-    id: "dubai-19-dec-2026",
-    title: "Strategic Business Architecture & Sustainable Financial Planning",
-    days: 2,
     startDate: "2026-12-19",
-    endDate: "2026-12-20",
-    time: "9:30 AM – 6:15 PM",
-    city: "Dubai",
-    country: "United Arab Emirates",
-    region: "International",
-    venueName: "Howard Johnson by Wyndham",
-    venueAddress:
-      "Khalid Bin Al Waleed Road, Al Raffa / Al Souq Al Kabeer, Bur Dubai, Dubai, United Arab Emirates",
-    currency: "USD",
-    price: 449,
-    groupPrice: 425,
+    endDate: "2026-12-19",
+    time: "9:00 AM – 5:00 PM",
+    city: "Ahmedabad",
+    country: "India",
+    region: "India",
+    ...AMA_VENUE,
+    currency: "INR",
+    price: 2999,
+    groupPrice: 2599,
     groupMinSize: 3,
   },
   {
@@ -71,18 +37,19 @@ const events: Partial<SeminarEvent>[] = [
     country: "Vietnam",
     region: "International",
     venueName: "FTE Ba Dinh",
-    venueAddress: "268 Buoi Street, Ngoc Ha Ward, Ba Dinh District, Hanoi, Vietnam",
+    venueAddress:
+      "268 Buoi Street, Ngoc Ha Ward, Ba Dinh District, Hanoi, Vietnam",
     currency: "USD",
     price: 449,
     groupPrice: 425,
     groupMinSize: 3,
   },
   {
-    id: "malaysia-13-feb-2027",
+    id: "malaysia-20-feb-2027",
     title: "Systems, Technology & Financial Mastery",
     days: 2,
-    startDate: "2027-02-13",
-    endDate: "2027-02-14",
+    startDate: "2027-02-20",
+    endDate: "2027-02-21",
     time: "9:30 AM – 6:15 PM",
     city: "Malaysia",
     country: "Malaysia",
@@ -95,11 +62,11 @@ const events: Partial<SeminarEvent>[] = [
     groupMinSize: 3,
   },
   {
-    id: "singapore-27-feb-2027",
+    id: "singapore-27-mar-2027",
     title: "Smart Operations & Practical AI for Modern Businesses",
     days: 2,
-    startDate: "2027-02-27",
-    endDate: "2027-02-28",
+    startDate: "2027-03-27",
+    endDate: "2027-03-28",
     time: "9:30 AM – 6:15 PM",
     city: "Singapore",
     country: "Singapore",
@@ -114,15 +81,58 @@ const events: Partial<SeminarEvent>[] = [
 ];
 
 const seed = async () => {
-  const dbConnection = await getDatabaseConnection(process.env.EVENTS_DOMAIN);
-  const eventRepo = dbConnection.getRepository(SeminarEvent);
+  // Prevent accidentally seeding an external database.
+  const requiredVariables = [
+    "DB_HOST",
+    "DB_PORT",
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_NAME",
+  ];
 
-  // save() inserts new rows and updates existing ones by id, so re-running is safe
-  // createdOn is set explicitly because db.ts maps datetime columns through the Sydney transformer
-  await eventRepo.save(events.map((event) => ({ ...event, createdBy: "seed", createdOn: new Date() })));
+  for (const variable of requiredVariables) {
+    if (!process.env[variable]) {
+      throw new Error(`Missing hosted database variable: ${variable}`);
+    }
+  }
 
-  console.log(`Seeded ${events.length} events`);
-  await dbConnection.destroy();
+  const dbConnection = await getDatabaseConnection(
+    process.env.EVENTS_DOMAIN
+  );
+
+  try {
+    const eventRepo = dbConnection.getRepository(SeminarEvent);
+
+    let inserted = 0;
+    let skipped = 0;
+
+    for (const event of events) {
+      const existingEvent = await eventRepo.findOneBy({
+        id: event.id,
+      });
+
+      if (existingEvent) {
+        console.log(`Skipping existing event: ${event.id}`);
+        skipped++;
+        continue;
+      }
+
+      await eventRepo.save({
+        ...event,
+        createdBy: "seed",
+        createdOn: new Date(),
+      });
+
+      console.log(`Inserted event: ${event.id}`);
+      inserted++;
+    }
+
+    console.log(
+      `Seed completed: ${inserted} inserted, ${skipped} skipped.`
+    );
+  } finally {
+    await dbConnection.destroy();
+  }
 };
 
 seed().catch((error) => {
