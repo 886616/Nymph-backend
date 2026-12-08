@@ -10,7 +10,6 @@ import { databaseMiddleware } from "./middlewares/databaseMiddleware";
 import logger from "./logger";
 import requestLogger from "./middlewares/requestLogger";
 import { INTERNAL_SERVER_ERROR } from "./constants/general";
-import net from "node:net";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -39,28 +38,6 @@ app.get("/", async (req: Request, res: Response) => {
     status: true,
     message: "EVENTS PROJECT WORK PERFECT",
   });
-});
-app.get("/db-network-test", (req, res) => {
-    const socket = net.createConnection({
-        host: process.env.DB_HOST,
-        port: 3306
-    });
-
-    socket.setTimeout(5000);
-
-    socket.on("connect", () => {
-        socket.destroy();
-        res.send("SUCCESS: MySQL port is reachable");
-    });
-
-    socket.on("timeout", () => {
-        socket.destroy();
-        res.status(504).send("FAILED: Connection timed out");
-    });
-
-    socket.on("error", (err: any) => {
-        res.status(500).send("FAILED: " + err.code);
-    });
 });
 // Database Middleware
 app.use(databaseMiddleware);
