@@ -53,6 +53,7 @@ export const getDatabaseConnection = async (
 ): Promise<DataSource> => {
   // This project has a single database. On GoDaddy the request hostname can be the
   // custom domain, a preview URL or a CDN hostname, so any hostname uses the one configured DB.
+  console.log("Database connection request for domain:", `${process.env.DB_HOST}, ${process.env.DB_PORT}, ${process.env.DB_USER}, ${process.env.DB_PASSWORD}, ${process.env.DB_NAME}`);
   if (!dbConfig[domain]) {
     domain = EVENTS_DOMAIN;
   }

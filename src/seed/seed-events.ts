@@ -78,6 +78,23 @@ const events: Partial<SeminarEvent>[] = [
     groupPrice: 475,
     groupMinSize: 3,
   },
+  {
+    id: "China-27-mar-2027",
+    title: "Smart Operations & Practical AI for Modern Businesses",
+    days: 2,
+    startDate: "2027-03-27",
+    endDate: "2027-03-28",
+    time: "9:30 AM – 6:15 PM",
+    city: "Singapore",
+    country: "Singapore",
+    region: "International",
+    venueName: null,
+    venueAddress: null,
+    currency: "USD",
+    price: 499,
+    groupPrice: 475,
+    groupMinSize: 3,
+  },
 ];
 
 const seed = async () => {
@@ -92,7 +109,7 @@ const seed = async () => {
 
   const requiredVariables = [
     "EVENTS_DB_HOST",
-    "EVENTS_DB_PORT",
+    "DB_PORT",
     "EVENTS_DB_USER_NAME",
     "EVENTS_DB_PASSWORD",
     "EVENTS_DB_DATABASE_NAME",
