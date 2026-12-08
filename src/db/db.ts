@@ -4,38 +4,48 @@ import { DataSource } from "typeorm";
 import { events_entities } from "./events/index.entity";
 import { SydneyTimeDisplayTransformer } from "../utils/sydneyTimeDisplayTransformer";
 
-console.log("🔥🔥🔥 DB.TS FILE LOADED 🔥🔥🔥");
-console.log("🔥 CURRENT TIME:", new Date().toISOString());
 // Store connections for each domain
 const domainConnections: { [domain: string]: DataSource } = {};
 
 const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
 
+console.log("Database configuration check:", {
+  DB_HOST: process.env.DB_HOST ? "AVAILABLE" : "MISSING",
+  DB_PORT: process.env.DB_PORT || "MISSING",
+  DB_USER: process.env.DB_USER ? "AVAILABLE" : "MISSING",
+  DB_PASSWORD: process.env.DB_PASSWORD ? "AVAILABLE" : "MISSING",
+  DB_NAME: process.env.DB_NAME ? "AVAILABLE" : "MISSING",
+  EVENTS_DOMAIN: process.env.EVENTS_DOMAIN,
+  DB_SYNCHRONIZE: process.env.DB_SYNCHRONIZE,
+  DatabaseSource: process.env.DB_HOST
+    ? "GoDaddy Hosted Database"
+    : "External Database",
+});
+
 // Domain-specific database configurations
-const dbConfig: { [domain: string]: any } = {
-  [EVENTS_DOMAIN]: {
-    type: process.env.EVENTS_DB_TYPE,
-    host: process.env.EVENTS_DB_HOST,
-    port: Number(process.env.EVENTS_DB_PORT) || 3306,
-    username: process.env.EVENTS_DB_USER_NAME,
-    password: process.env.EVENTS_DB_PASSWORD,
-    database: process.env.EVENTS_DB_DATABASE_NAME,
-
-    entities: events_entities,
-  },
-};
-
 // const dbConfig: { [domain: string]: any } = {
 //   [EVENTS_DOMAIN]: {
-//     type: "mysql",
-//     host: process.env.DB_HOST || process.env.EVENTS_DB_HOST,
+//     type: process.env.DB_TYPE,
+//     host: process.env.EVENTS_DB_HOST,
 //     port: Number(process.env.DB_PORT) || 3306,
-//     username: process.env.DB_USER || process.env.EVENTS_DB_USER_NAME,
-//     password: process.env.DB_PASSWORD || process.env.EVENTS_DB_PASSWORD,
-//     database: process.env.DB_NAME || process.env.EVENTS_DB_DATABASE_NAME,
+//     username: process.env.EVENTS_DB_USER_NAME,
+//     password: process.env.EVENTS_DB_PASSWORD,
+//     database: process.env.EVENTS_DB_DATABASE_NAME,
 //     entities: events_entities,
 //   },
 // };
+
+const dbConfig: { [domain: string]: any } = {
+  [EVENTS_DOMAIN]: {
+    type: "mysql",
+    host: process.env.DB_HOST || process.env.EVENTS_DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
+    username: process.env.DB_USER || process.env.EVENTS_DB_USER_NAME,
+    password: process.env.DB_PASSWORD || process.env.EVENTS_DB_PASSWORD,
+    database: process.env.DB_NAME || process.env.EVENTS_DB_DATABASE_NAME,
+    entities: events_entities,
+  },
+};
 
 // Function to get or create a database connection for a specific domain
 export const getDatabaseConnection = async (
@@ -43,11 +53,6 @@ export const getDatabaseConnection = async (
 ): Promise<DataSource> => {
   // This project has a single database. On GoDaddy the request hostname can be the
   // custom domain, a preview URL or a CDN hostname, so any hostname uses the one configured DB.
-   console.log("🔥 GET DATABASE CONNECTION CALLED 🔥");
-  console.log("REQUEST DOMAIN:", domain);
-  console.log("CONFIGURED DOMAIN:", EVENTS_DOMAIN);
-  console.log("DB --------->:", process.env.EVENTS_DB_HOST, process.env.EVENTS_DB_PORT, process.env.EVENTS_DB_USER_NAME, process.env.EVENTS_DB_PASSWORD, process.env.EVENTS_DB_DATABASE_NAME, process.env.EVENTS_DB_TYPE);
-  console.log("DB CONFIG------------>:", `<${process.env.DB_HOST}, ${process.env.DB_PORT}, ${process.env.DB_USER}, ${process.env.DB_PASSWORD}, ${process.env.DB_NAME}, ${process.env.DB_TYPE}>`);
   if (!dbConfig[domain]) {
     domain = EVENTS_DOMAIN;
   }
@@ -72,8 +77,6 @@ export const getDatabaseConnection = async (
       dateStrings: true,
     },
   };
-
-  console
 
   const dataSource = new DataSource(config);
 
