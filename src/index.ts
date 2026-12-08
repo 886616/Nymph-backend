@@ -58,7 +58,7 @@ app.get("/db-network-test", (req, res) => {
         res.status(504).send("FAILED: Connection timed out");
     });
 
-    socket.on("error", (err) => {
+    socket.on("error", (err: any) => {
         res.status(500).send("FAILED: " + err.code);
     });
 });
