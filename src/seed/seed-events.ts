@@ -92,7 +92,7 @@ const seed = async () => {
 
   const requiredVariables = [
     "EVENTS_DB_HOST",
-    "DB_PORT",
+    "EVENTS_DB_PORT",
     "EVENTS_DB_USER_NAME",
     "EVENTS_DB_PASSWORD",
     "EVENTS_DB_DATABASE_NAME",

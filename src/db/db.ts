@@ -7,6 +7,15 @@ import { SydneyTimeDisplayTransformer } from "../utils/sydneyTimeDisplayTransfor
 // Store connections for each domain
 const domainConnections: { [domain: string]: DataSource } = {};
 
+console.log("========== DATABASE CONFIG ==========");
+console.log("EVENTS_DOMAIN:", process.env.EVENTS_DOMAIN);
+console.log("DB_HOST:", process.env.DB_HOST || process.env.EVENTS_DB_HOST);
+console.log("DB_PORT:", process.env.DB_PORT || process.env.EVENTS_DB_PORT || 3306);
+console.log("DB_USER:", process.env.DB_USER || process.env.EVENTS_DB_USER_NAME);
+console.log("DB_NAME:", process.env.DB_NAME || process.env.EVENTS_DB_DATABASE_NAME);
+console.log("DB_TYPE:", process.env.EVENTS_DB_TYPE || "mysql");
+console.log("=====================================");
+
 const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
 
 // Domain-specific database configurations
@@ -18,7 +27,7 @@ const dbConfig: { [domain: string]: any } = {
     username: process.env.EVENTS_DB_USER_NAME,
     password: process.env.EVENTS_DB_PASSWORD,
     database: process.env.EVENTS_DB_DATABASE_NAME,
-    
+
     entities: events_entities,
   },
 };
