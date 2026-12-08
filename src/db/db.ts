@@ -46,6 +46,8 @@ export const getDatabaseConnection = async (
    console.log("🔥 GET DATABASE CONNECTION CALLED 🔥");
   console.log("REQUEST DOMAIN:", domain);
   console.log("CONFIGURED DOMAIN:", EVENTS_DOMAIN);
+  console.log("DB --------->:", process.env.EVENTS_DB_HOST, process.env.EVENTS_DB_PORT, process.env.EVENTS_DB_USER_NAME, process.env.EVENTS_DB_PASSWORD, process.env.EVENTS_DB_DATABASE_NAME, process.env.EVENTS_DB_TYPE);
+  console.log("DB CONFIG------------>:", process.env.DB_HOST, process.env.DB_PORT, process.env.DB_USER, process.env.DB_PASSWORD, process.env.DB_NAME, process.env.DB_TYPE);
   if (!dbConfig[domain]) {
     domain = EVENTS_DOMAIN;
   }
