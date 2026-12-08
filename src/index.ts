@@ -39,7 +39,29 @@ app.get("/", async (req: Request, res: Response) => {
     message: "EVENTS PROJECT WORK PERFECT",
   });
 });
+app.get("/db-network-test", async (req, res) => {
+    const net = require("net");
 
+    const socket = net.createConnection({
+        host: process.env.DB_HOST,
+        port: 3306,
+        timeout: 5000
+    });
+
+    socket.on("connect", () => {
+        socket.destroy();
+        res.send("MySQL port is reachable");
+    });
+
+    socket.on("timeout", () => {
+        socket.destroy();
+        res.status(504).send("Connection timed out");
+    });
+
+    socket.on("error", (err) => {
+        res.status(500).send(err.code);
+    });
+});
 // Database Middleware
 app.use(databaseMiddleware);
 
