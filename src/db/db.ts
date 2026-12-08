@@ -4,17 +4,10 @@ import { DataSource } from "typeorm";
 import { events_entities } from "./events/index.entity";
 import { SydneyTimeDisplayTransformer } from "../utils/sydneyTimeDisplayTransformer";
 
+console.log("🔥🔥🔥 DB.TS FILE LOADED 🔥🔥🔥");
+console.log("🔥 CURRENT TIME:", new Date().toISOString());
 // Store connections for each domain
 const domainConnections: { [domain: string]: DataSource } = {};
-
-console.log("========== DATABASE CONFIG ==========");
-console.log("EVENTS_DOMAIN:", process.env.EVENTS_DOMAIN);
-console.log("DB_HOST:", process.env.DB_HOST || process.env.EVENTS_DB_HOST);
-console.log("DB_PORT:", process.env.DB_PORT || process.env.EVENTS_DB_PORT || 3306);
-console.log("DB_USER:", process.env.DB_USER || process.env.EVENTS_DB_USER_NAME);
-console.log("DB_NAME:", process.env.DB_NAME || process.env.EVENTS_DB_DATABASE_NAME);
-console.log("DB_TYPE:", process.env.EVENTS_DB_TYPE || "mysql");
-console.log("=====================================");
 
 const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
 
@@ -50,6 +43,9 @@ export const getDatabaseConnection = async (
 ): Promise<DataSource> => {
   // This project has a single database. On GoDaddy the request hostname can be the
   // custom domain, a preview URL or a CDN hostname, so any hostname uses the one configured DB.
+   console.log("🔥 GET DATABASE CONNECTION CALLED 🔥");
+  console.log("REQUEST DOMAIN:", domain);
+  console.log("CONFIGURED DOMAIN:", EVENTS_DOMAIN);
   if (!dbConfig[domain]) {
     domain = EVENTS_DOMAIN;
   }
@@ -74,6 +70,8 @@ export const getDatabaseConnection = async (
       dateStrings: true,
     },
   };
+
+  console
 
   const dataSource = new DataSource(config);
 
