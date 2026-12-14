@@ -99,21 +99,21 @@ const events: Partial<SeminarEvent>[] = [
 
 const seed = async () => {
   // Prevent accidentally seeding an external database.
-  // const requiredVariables = [
-  //   "DB_HOST",
-  //   "DB_PORT",
-  //   "DB_USER",
-  //   "DB_PASSWORD",
-  //   "DB_NAME",
-  // ];
-
   const requiredVariables = [
-    "EVENTS_DB_HOST",
+    "DB_HOST",
     "DB_PORT",
-    "EVENTS_DB_USER_NAME",
-    "EVENTS_DB_PASSWORD",
-    "EVENTS_DB_DATABASE_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "DB_NAME",
   ];
+
+  // const requiredVariables = [
+  //   "EVENTS_DB_HOST",
+  //   "DB_PORT",
+  //   "EVENTS_DB_USER_NAME",
+  //   "EVENTS_DB_PASSWORD",
+  //   "EVENTS_DB_DATABASE_NAME",
+  // ];
 
 
   for (const variable of requiredVariables) {
