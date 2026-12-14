@@ -17,6 +17,12 @@ console.log("Database configuration check:", {
   DB_NAME: process.env.DB_NAME ? "AVAILABLE" : "MISSING",
   EVENTS_DOMAIN: process.env.EVENTS_DOMAIN,
   DB_SYNCHRONIZE: process.env.DB_SYNCHRONIZE,
+  EVENTS_DB_TYPE: process.env.EVENTS_DB_TYPE,
+  EVENTS_DB_HOST: process.env.EVENTS_DB_HOST,
+  EVENTS_DB_PORT: process.env.DB_PORT || "MISSING",
+  EVENTS_DB_USER_NAME: process.env.EVENTS_DB_USER_NAME,
+  EVENTS_DB_PASSWORD: process.env.EVENTS_DB_PASSWORD,
+  EVENTS_DB_DATABASE_NAME: process.env.EVENTS_DB_DATABASE_NAME,
   DatabaseSource: process.env.DB_HOST
     ? "GoDaddy Hosted Database"
     : "External Database",
