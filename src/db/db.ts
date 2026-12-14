@@ -60,19 +60,19 @@ export const getDatabaseConnection = async (
   // This project has a single database. On GoDaddy the request hostname can be the
   // custom domain, a preview URL or a CDN hostname, so any hostname uses the one configured DB.
   console.log("Database configuration check:", {
-  DB_HOST: process.env.DB_HOST ? "AVAILABLE" : "MISSING",
-  DB_PORT: process.env.DB_PORT || "MISSING",
-  DB_USER: process.env.DB_USER ? "AVAILABLE" : "MISSING",
-  DB_PASSWORD: process.env.DB_PASSWORD ? "AVAILABLE" : "MISSING",
-  DB_NAME: process.env.DB_NAME ? "AVAILABLE" : "MISSING",
+  DB_HOST: process.env.DB_HOST ,
+  DB_PORT: process.env.DB_PORT ,
+  DB_USER: process.env.DB_USER ,
+  DB_PASSWORD: process.env.DB_PASSWORD,
+  DB_NAME: process.env.DB_NAME ,
   EVENT_DOMAIN: process.env.EVENT_DOMAIN,
   DB_SYNCHRONIZE: process.env.DB_SYNCHRONIZE,
   EVENT_DB_TYPE: process.env.EVENT_DB_TYPE,
   EVENT_DB_HOST: process.env.EVENT_DB_HOST,
   EVENT_DB_PORT: process.env.EVENT_DB_PORT || "MISSING",
-  EVENT_DB_USER_NAME: process.env.EVENT_DB_USER_NAME,
+  EVENT_DB_USER_NAME: process.env.EVENT_DB_USER,
   EVENT_DB_PASSWORD: process.env.EVENT_DB_PASSWORD,
-  EVENT_DB_DATABASE_NAME: process.env.EVENT_DB_DATABASE_NAME,
+  EVENT_DB_DATABASE_NAME: process.env.EVENT_DB_NAME,
   DatabaseSource: process.env.DB_HOST
     ? "GoDaddy Hosted Database"
     : "External Database",
