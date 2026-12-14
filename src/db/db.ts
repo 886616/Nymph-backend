@@ -34,9 +34,9 @@ const dbConfig: { [domain: string]: any } = {
     type: process.env.EVENT_DB_TYPE,
     host: process.env.EVENT_DB_HOST,
     port: Number(process.env.EVENT_DB_PORT) || 3306,
-    username: process.env.EVENT_DB_USER_NAME,
+    username: process.env.EVENT_DB_USER,
     password: process.env.EVENT_DB_PASSWORD,
-    database: process.env.EVENT_DB_DATABASE_NAME,
+    database: process.env.EVENT_DB_NAME,
     entities: events_entities,
   },
 };
