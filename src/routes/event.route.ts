@@ -18,7 +18,7 @@ router.put("/update-event", authorize, (req: Request, res: Response) => {
     eventController.updateEvent(req, res);
 });
 
-router.delete("/delete-event", (req: Request, res: Response) => {
+router.delete("/delete-event", authorize, (req: Request, res: Response) => {
     eventController.deleteEvent(req, res);
 });
 
