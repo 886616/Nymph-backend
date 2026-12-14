@@ -7,7 +7,7 @@ import { SydneyTimeDisplayTransformer } from "../utils/sydneyTimeDisplayTransfor
 // Store connections for each domain
 const domainConnections: { [domain: string]: DataSource } = {};
 
-const EVENTS_DOMAIN = process.env.EVENTS_DOMAIN;
+const EVENT_DOMAIN = process.env.EVENT_DOMAIN;
 
 console.log("Database configuration check:", {
   DB_HOST: process.env.DB_HOST ? "AVAILABLE" : "MISSING",
@@ -15,14 +15,14 @@ console.log("Database configuration check:", {
   DB_USER: process.env.DB_USER ? "AVAILABLE" : "MISSING",
   DB_PASSWORD: process.env.DB_PASSWORD ? "AVAILABLE" : "MISSING",
   DB_NAME: process.env.DB_NAME ? "AVAILABLE" : "MISSING",
-  EVENTS_DOMAIN: process.env.EVENTS_DOMAIN,
+  EVENT_DOMAIN: process.env.EVENT_DOMAIN,
   DB_SYNCHRONIZE: process.env.DB_SYNCHRONIZE,
-  EVENTS_DB_TYPE: process.env.EVENTS_DB_TYPE,
-  EVENTS_DB_HOST: process.env.EVENTS_DB_HOST,
-  EVENTS_DB_PORT: process.env.DB_PORT || "MISSING",
-  EVENTS_DB_USER_NAME: process.env.EVENTS_DB_USER_NAME,
-  EVENTS_DB_PASSWORD: process.env.EVENTS_DB_PASSWORD,
-  EVENTS_DB_DATABASE_NAME: process.env.EVENTS_DB_DATABASE_NAME,
+  EVENT_DB_TYPE: process.env.EVENT_DB_TYPE,
+  EVENT_DB_HOST: process.env.EVENT_DB_HOST,
+  EVENT_DB_PORT: process.env.EVENT_DB_PORT || "MISSING",
+  EVENT_DB_USER_NAME: process.env.EVENT_DB_USER_NAME,
+  EVENT_DB_PASSWORD: process.env.EVENT_DB_PASSWORD,
+  EVENT_DB_DATABASE_NAME: process.env.EVENT_DB_DATABASE_NAME,
   DatabaseSource: process.env.DB_HOST
     ? "GoDaddy Hosted Database"
     : "External Database",
@@ -30,13 +30,13 @@ console.log("Database configuration check:", {
 
 // Domain-specific database configurations
 const dbConfig: { [domain: string]: any } = {
-  [EVENTS_DOMAIN]: {
-    type: process.env.EVENTS_DB_TYPE,
-    host: process.env.EVENTS_DB_HOST,
-    port: Number(process.env.DB_PORT) || 3306,
-    username: process.env.EVENTS_DB_USER_NAME,
-    password: process.env.EVENTS_DB_PASSWORD,
-    database: process.env.EVENTS_DB_DATABASE_NAME,
+  [EVENT_DOMAIN]: {
+    type: process.env.EVENT_DB_TYPE,
+    host: process.env.EVENT_DB_HOST,
+    port: Number(process.env.EVENT_DB_PORT) || 3306,
+    username: process.env.EVENT_DB_USER_NAME,
+    password: process.env.EVENT_DB_PASSWORD,
+    database: process.env.EVENT_DB_DATABASE_NAME,
     entities: events_entities,
   },
 };
@@ -61,7 +61,7 @@ export const getDatabaseConnection = async (
   // custom domain, a preview URL or a CDN hostname, so any hostname uses the one configured DB.
   console.log("Database connection request for domain:", `${process.env.DB_HOST}, ${process.env.DB_PORT}, ${process.env.DB_USER}, ${process.env.DB_PASSWORD}, ${process.env.DB_NAME}`);
   if (!dbConfig[domain]) {
-    domain = EVENTS_DOMAIN;
+    domain = EVENT_DOMAIN;
   }
 
   // Reuse existing connection
