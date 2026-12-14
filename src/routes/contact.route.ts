@@ -43,12 +43,26 @@ router.post("/send-message", async (req: Request, res: Response) => {
     //   text,
     //   replyTo: d.email,
     // });
-    console.log("Sending email with the following details:",text);
+    console.log("Sending email with the following details:", text);
+    const htmlText = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+
     await sendEmail({
-      to: 'info@nymphinternational.com',
-      subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`.replace(/[\r\n]+/g, " "),
-      text: text,
-      html: '<p>Thanks for Contact!</p>'
+      to: "info@nymphinternational.com",
+      subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`,
+      text,
+      html: `
+    <div style="font-family: Arial, sans-serif;">
+      <h2>New Website Enquiry</h2>
+      <pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">
+${htmlText}
+      </pre>
+    </div>
+  `
     });
     return res.status(201).json({ status: true, message: "Message sent." });
   } catch (err: any) {

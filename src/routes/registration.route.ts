@@ -87,12 +87,26 @@ router.post("/create-registration", async (req: Request, res: Response) => {
         //     text,
         //     replyTo: d.email,
         // });
-        console.log("Sending registration email...",text);
+        console.log("Sending registration email...", text);
+        const htmlText = text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
         await sendEmail({
-            to: 'info@nymphinternational.com',
-            subject: `New registration: ${d.eventId || "seminar"} - ${d.fullName}`.replace(/[\r\n]+/g, " "),
-            text: text,
-            html: '<p>Thanks for Registration!</p>'
+            to: "info@nymphinternational.com",
+            subject: `New registration: ${d.eventId || "seminar"} - ${d.fullName}`,
+            text,
+            html: `
+    <div style="font-family: Arial, sans-serif;">
+      <h2>New Seminar Registration</h2>
+      <pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">
+${htmlText}
+      </pre>
+    </div>
+  `
         });
     } catch (err: any) {
         emailStatus = "failed";
