@@ -6,8 +6,9 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "echo build",
-    "start": "tsx src/index.ts",
-    "dev": "nodemon --watch \"./**/*.ts\" --exec \"npx tsx\" src/index.ts",
+    "prestart": "npm run seed",
+    "start": "nodemon --watch \"./**/*.ts\" --exec \"npx tsx\" src/index.ts",
+    "dev": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/seed/seed-events.ts",
     "generate-token": "tsx src/scripts/generate-token.ts",
