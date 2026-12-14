@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { sendMail } from "../services/mail.services";
 import logger from "../logger";
 import { EventRegistration } from "../entity/common/event-registration";
+import { sendEmail } from "../server/email";
 
 const router = express.Router();
 
@@ -81,10 +82,16 @@ router.post("/create-registration", async (req: Request, res: Response) => {
 
     let emailStatus = "sent";
     try {
-        await sendMail({
+        // await sendMail({
+        //     subject: `New registration: ${d.eventId || "seminar"} - ${d.fullName}`.replace(/[\r\n]+/g, " "),
+        //     text,
+        //     replyTo: d.email,
+        // });
+        await sendEmail({
+            to: 'info@nymphinternational.com',
             subject: `New registration: ${d.eventId || "seminar"} - ${d.fullName}`.replace(/[\r\n]+/g, " "),
             text,
-            replyTo: d.email,
+            html: '<p>Thanks for Registration!</p>'
         });
     } catch (err: any) {
         emailStatus = "failed";

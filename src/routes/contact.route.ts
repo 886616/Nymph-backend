@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import { sendMail } from "../services/mail.services";
 import logger from "../logger";
+import { sendEmail } from "../server/email";
 
 const router = express.Router();
 
@@ -37,10 +38,16 @@ router.post("/send-message", async (req: Request, res: Response) => {
   ].join("\n");
 
   try {
-    await sendMail({
+    // await sendMail({
+    //   subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`.replace(/[\r\n]+/g, " "),
+    //   text,
+    //   replyTo: d.email,
+    // });
+    await sendEmail({
+      to: 'info@nymphinternational.com',
       subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`.replace(/[\r\n]+/g, " "),
       text,
-      replyTo: d.email,
+      html: '<p>Thanks for Contact!</p>'
     });
     return res.status(201).json({ status: true, message: "Message sent." });
   } catch (err: any) {
