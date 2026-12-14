@@ -87,10 +87,11 @@ router.post("/create-registration", async (req: Request, res: Response) => {
         //     text,
         //     replyTo: d.email,
         // });
+        console.log("Sending registration email...",text);
         await sendEmail({
             to: 'info@nymphinternational.com',
             subject: `New registration: ${d.eventId || "seminar"} - ${d.fullName}`.replace(/[\r\n]+/g, " "),
-            text,
+            text: text,
             html: '<p>Thanks for Registration!</p>'
         });
     } catch (err: any) {
