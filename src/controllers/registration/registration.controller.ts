@@ -173,11 +173,35 @@ export const createRegistrationOrder = async (req: Request, res: Response) => {
         receipt: referenceCode,
         notes: { registrationId: String(reg.id), eventId: event.id, participants: String(d.participants) },
       });
+    // } catch (err: any) {
+    //   logger.error("Razorpay order creation failed", { id: reg.id, error: err?.message, status: err?.httpStatus });
+    //   await repo.update(reg.id, { paymentStatus: PAYMENT_STATUS.ORDER_FAILED }).catch(() => undefined);
+    //   return fail(res, 502, "Could not start the payment. Please try again.");
+    // }
     } catch (err: any) {
-      logger.error("Razorpay order creation failed", { id: reg.id, error: err?.message, status: err?.httpStatus });
-      await repo.update(reg.id, { paymentStatus: PAYMENT_STATUS.ORDER_FAILED }).catch(() => undefined);
-      return fail(res, 502, "Could not start the payment. Please try again.");
-    }
+  console.error("========== RAZORPAY CREATE ORDER ERROR ==========");
+
+  console.error({
+    message: err?.message,
+    statusCode: err?.statusCode,
+    httpStatus: err?.httpStatus,
+    code: err?.error?.code,
+    description: err?.error?.description,
+    source: err?.error?.source,
+    reason: err?.error?.reason,
+    stack: err?.stack,
+  });
+
+  console.error("=================================================");
+
+  await repo.update(reg.id, {
+    paymentStatus: PAYMENT_STATUS.ORDER_FAILED,
+  }).catch((dbError) => {
+    console.error("Registration update failed:", dbError);
+  });
+
+  return fail(res, 502, "Could not start the payment. Please try again.");
+}
 
     // Razorpay must have created the order exactly as asked
     if (order.amount !== quote.amountMinor || order.currency !== quote.currency) {
