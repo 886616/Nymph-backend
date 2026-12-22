@@ -44,6 +44,17 @@ export const isWebhookConfigured = (): boolean => Boolean(webhookSecret());
 export const getPublicKeyId = (): string => keyId();
 
 async function call<T>(method: "GET" | "POST", path: string, body?: object): Promise<T> {
+  console.log("RAZORPAY CONFIG:", {
+  pid: process.pid,
+  keyId: keyId(),
+  secretExists: !!keySecret(),
+  secretLength: keySecret().length,
+  secretFingerprint: crypto
+    .createHash("sha256")
+    .update(keySecret())
+    .digest("hex")
+    .substring(0, 12),
+});
   if (!isRazorpayConfigured()) throw new RazorpayApiError(503, "Razorpay keys are not configured");
 
   const auth = Buffer.from(`${keyId()}:${keySecret()}`).toString("base64");
