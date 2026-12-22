@@ -4,7 +4,6 @@ import { getDatabaseConnection } from "../db/db";
 export const databaseMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const host = req.hostname;
-      console.log("Database middleware - request hostname:", host);
       const dbConnection = await getDatabaseConnection(host);
       res.locals.dbConnection = dbConnection;
 

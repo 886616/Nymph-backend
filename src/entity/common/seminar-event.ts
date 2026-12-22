@@ -4,15 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  ValueTransformer,
 } from 'typeorm';
 import { EVENT_CURRENCIES, EVENT_REGIONS } from '../../constants/event';
-
-// MySQL returns DECIMAL as a string, convert it to a number for the API
-const decimalTransformer: ValueTransformer = {
-  to: (value?: number | null) => value,
-  from: (value?: string | null) => (value === null || value === undefined ? value : parseFloat(value)),
-};
+import { decimalTransformer } from '../../utils/decimalTransformer';
 
 @Entity('seminar_events')
 export class SeminarEvent {

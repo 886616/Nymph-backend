@@ -18,7 +18,10 @@ export async function generateToken(payLoad: object, expiresIn: string | undefin
     }
 
     return new Promise((resolve, reject) => {
-        jwt.sign(payLoad, jwtSecret, { expiresIn } as jwt.SignOptions, (error, token) => {
+        if (!jwtSecret || jwtSecret.length < 32) {
+            return reject(new Error('JWT_SECRET must be set and at least 32 characters long'));
+        }
+        jwt.sign(payLoad, jwtSecret, { expiresIn, algorithm: 'HS256' } as jwt.SignOptions, (error, token) => {
             if (error) {
                 reject(error);
             } else {
@@ -35,7 +38,10 @@ export async function verifyToken(token: string): Promise<object | string> {
     }
 
     return new Promise((resolve, reject) => {
-        jwt.verify(token, jwtSecret, (error, decodedToken) => {
+        if (!jwtSecret) {
+            return reject(new Error(INVALID_TOKEN));
+        }
+        jwt.verify(token, jwtSecret, { algorithms: ['HS256'] }, (error, decodedToken) => {
             if (error) {
                 reject(new Error(INVALID_TOKEN));
             } else {

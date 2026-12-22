@@ -1,30 +1,37 @@
 import express, { Request, Response } from "express";
-import { sendMail } from "../services/mail.services";
+import rateLimit from "express-rate-limit";
 import logger from "../logger";
-import { sendEmail } from "../server/email";
+import { deliverEmail } from "../services/mail.services";
+import { cleanLine, cleanText, escapeHtml, EMAIL_REGEX } from "../utils/text";
 
 const router = express.Router();
 
-const clean = (v: unknown, max: number): string =>
-  typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, max) : "";
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { status: false, message: "Too many messages. Please wait a few minutes and try again." },
+});
 
-// Public: "Contact us" form -> one email to MAIL_ADMIN_TO (nothing is stored)
-router.post("/send-message", async (req: Request, res: Response) => {
+const adminRecipients = () =>
+  (process.env.MAIL_ADMIN_TO || "info@nymphinternational.com").split(",").map((e) => e.trim()).filter(Boolean);
+
+router.post("/send-message", contactLimiter, async (req: Request, res: Response) => {
   const b = req.body || {};
 
-  // hidden "website" field: bots fill it, people don't
-  if (clean(b.website, 200)) return res.status(201).json({ status: true, message: "Message sent." });
+  if (cleanLine(b.website, 200)) return res.status(201).json({ status: true, message: "Message sent." });
 
   const d = {
-    name: clean(b.name, 100),
-    email: clean(b.email, 254).toLowerCase(),
-    company: clean(b.company, 150),
-    subject: clean(b.subject, 150).replace(/\n+/g, " "),
-    message: clean(b.message, 3000),
+    name: cleanLine(b.name, 100),
+    email: cleanLine(b.email, 254).toLowerCase(),
+    company: cleanLine(b.company, 150),
+    subject: cleanLine(b.subject, 150),
+    message: cleanText(b.message, 3000),
   };
 
   if (!d.name) return res.status(400).json({ status: false, message: "Please enter your name." });
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(d.email))
+  if (!EMAIL_REGEX.test(d.email))
     return res.status(400).json({ status: false, message: "Please enter a valid email address." });
   if (!d.message) return res.status(400).json({ status: false, message: "Please enter your message." });
 
@@ -38,32 +45,11 @@ router.post("/send-message", async (req: Request, res: Response) => {
   ].join("\n");
 
   try {
-    // await sendMail({
-    //   subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`.replace(/[\r\n]+/g, " "),
-    //   text,
-    //   replyTo: d.email,
-    // });
-    console.log("Sending email with the following details:", text);
-    const htmlText = text
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-
-    await sendEmail({
-      to: "info@nymphinternational.com",
-      subject: `Website enquiry: ${d.subject || "Contact form"} - ${d.name}`,
-      text,
-      html: `
-    <div style="font-family: Arial, sans-serif;">
-      <h2>New Website Enquiry</h2>
-      <pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">
-${htmlText}
-      </pre>
-    </div>
-  `
-    });
+    const subject = cleanLine(`Website enquiry: ${d.subject || "Contact form"} - ${d.name}`, 200);
+    const html = `<div style="font-family: Arial, sans-serif;"><h2>New Website Enquiry</h2><pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">${escapeHtml(text)}</pre></div>`;
+    for (const to of adminRecipients()) {
+      await deliverEmail({ to, subject, text, html });
+    }
     return res.status(201).json({ status: true, message: "Message sent." });
   } catch (err: any) {
     logger.error("Contact email failed", { error: err?.message });

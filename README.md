@@ -2,7 +2,7 @@
 
 Node.js + Express + TypeORM + MySQL API for seminar events (CRUD). Built with the same structure and conventions as the Mystery Management project (ESM + tsx, `getDatabaseConnection(domain)`, `res.locals.dbConnection`, `CustomError` / `sendErrorResponse`, JWT `authorize`, `{ status, message, data }` responses).
 
-Razorpay is intentionally **not** included. It will be added manually.
+Seminar registrations are paid online with Razorpay (INR for India events, USD for international events).
 
 ## Setup
 
@@ -122,8 +122,50 @@ src/
 
 Limits to know: outbound traffic is only HTTP/HTTPS and GoDaddy's managed MySQL, console logs only (set `LOG_TO_FILE=true` to also write files), files that must persist go in `/public/assets/`.
 
-## Razorpay (to add later)
+## Registration + Razorpay payments
 
-Add `orders` / `payments` entities that reference `seminar_events.id`, register them in `db/events/index.entity.ts`,
-and add a new `routes/*.route.ts` mounted in `routes/index.ts`. Once bookings exist, avoid hard-deleting events
-(switch `delete-event` to an `isActive` flag).
+Base path: `/api/v1/manage/registration`
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/create-order` | Validates the form, prices it **on the server** from the event, saves the registration, creates a Razorpay order |
+| POST | `/verify-payment` | Body: the 3 `razorpay_*` fields from Checkout. Verifies the signature, re-reads the payment from Razorpay, checks order/amount/currency, captures it if needed, marks it paid, sends the emails |
+| GET | `/payment-status?orderId=order_xxx` | `{ referenceCode, paymentStatus }`, for polling if verify was interrupted |
+| POST | `/webhook` | Razorpay webhook (signed). Confirms payments even if the user closed the browser |
+
+**Form fields** (`create-order`): required `eventId`, `fullName`, `email`, `phone` (phone or WhatsApp, include country code for international), `organisation` (or `business`), `city`, `participants` (1–50), `acceptedTerms: true`. Optional `designation`, `comment` (or `notes`), `additionalParticipants`. Any price sent by the client is ignored.
+
+**Pricing**: `participants >= event.groupMinSize` → `groupPrice` per participant, otherwise `price`. Total = per-participant price × participants, in the event's currency.
+
+**After payment** the participant gets a confirmation email and every address in `MAIL_ADMIN_TO` gets the full details. Emails are sent exactly once per payment.
+
+### Frontend (Razorpay Checkout)
+
+```html
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+```
+```js
+const r = await fetch(`${API}/registration/create-order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) }).then(r => r.json());
+if (!r.status) return showError(r.message);
+
+const rzp = new Razorpay({
+  ...r.data.razorpay, // key, order_id, amount, currency, name, description, prefill, notes
+  handler: async (resp) => {
+    const v = await fetch(`${API}/registration/verify-payment`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(resp) }).then(r => r.json());
+    v.status ? showSuccess(v.data.referenceCode) : showError(v.message);
+  },
+});
+rzp.on("payment.failed", (e) => showError(e.error.description));
+rzp.open();
+```
+Show the price from `r.data.pricing`; never compute what is charged on the frontend.
+
+### Setup
+
+1. Run `migrations/001-razorpay-payments.sql` once on the database (DB_SYNCHRONIZE is false in production).
+2. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `MAIL_ADMIN_TO` (see `.env.example`).
+3. Razorpay Dashboard → Webhooks → add `https://<api-host>/api/v1/manage/registration/webhook` with events `payment.authorized`, `payment.captured`, `payment.failed`, `order.paid` and the same secret.
+4. For USD events: Dashboard → Account & Settings → **International payments** must be enabled (Razorpay reviews it). Until then, USD orders/cards are declined.
+5. Test with `rzp_test_` keys first, then switch to live keys.
+
+Once bookings exist, avoid hard-deleting events (switch `delete-event` to an `isActive` flag).
