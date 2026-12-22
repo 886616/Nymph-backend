@@ -14,7 +14,7 @@ const limiter = (windowMinutes: number, limit: number) =>
     message: { status: false, message: "Too many requests. Please wait a few minutes and try again." },
   });
 
-router.post("/create-order", limiter(15, 10), registrationController.createRegistrationOrder);
+router.post("/create-order", registrationController.createRegistrationOrder);
 
 router.post("/verify-payment", limiter(15, 30), registrationController.verifyRegistrationPayment);
 
