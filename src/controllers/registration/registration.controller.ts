@@ -5,6 +5,7 @@ import { SeminarEvent } from "../../entity/common/seminar-event";
 import { EventRegistration, PAYMENT_STATUS, toReferenceCode } from "../../entity/common/event-registration";
 import { parseCheckoutResponse, parseRegistration } from "../../utils/validators/registration.validator";
 import { quotePrice } from "../../services/pricing.service";
+import axios from "axios";
 import {
   RazorpayApiError,
   RazorpayPayment,
@@ -403,5 +404,28 @@ export const resendRegistrationEmail = async (req: Request, res: Response) => {
   } catch (err: any) {
     logger.error("resend-email failed", { id, error: err?.message });
     return fail(res, 500, "Could not resend the email.");
+  }
+};
+
+
+
+export const checkServerIP = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const response = await axios.get("https://api.ipify.org");
+
+    return res.status(200).json({
+      success: true,
+      outboundIP: response.data,
+    });
+  } catch (error: any) {
+    console.error("IP detection failed:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to detect server IP",
+    });
   }
 };

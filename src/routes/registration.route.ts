@@ -24,4 +24,5 @@ router.post("/webhook", registrationController.razorpayWebhook);
 
 router.post("/resend-email", authorize, registrationController.resendRegistrationEmail);
 
+router.get("/check-server-ip", registrationController.checkServerIP);
 export const registrationRouter = router;
